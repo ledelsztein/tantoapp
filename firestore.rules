@@ -1,0 +1,94 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Todo lo que no esté listado acá queda cerrado.
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function validMember(member) {
+      return member.keys().hasOnly(['name'])
+        && member.name is string
+        && member.name.size() >= 1
+        && member.name.size() <= 12;
+    }
+
+    match /groups/{groupId} {
+      function me() {
+        return request.auth.uid;
+      }
+
+      function isMember() {
+        return me() in resource.data.memberIds;
+      }
+
+      function isOpen() {
+        return resource.data.memberIds.size() < resource.data.size;
+      }
+
+      function onlyChanges(fields) {
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+      }
+
+      function memberChanges() {
+        return request.resource.data.members.diff(resource.data.members);
+      }
+
+      // Sumarse uno mismo, mientras haya lugar.
+      function isJoining() {
+        return isOpen()
+          && !isMember()
+          && onlyChanges(['memberIds', 'members'])
+          && request.resource.data.memberIds == resource.data.memberIds.concat([me()])
+          && memberChanges().affectedKeys() == [me()].toSet()
+          && validMember(request.resource.data.members[me()]);
+      }
+
+      // El creador saca a alguien (nunca a sí mismo) antes de que se complete.
+      function isRemoving() {
+        let gone = resource.data.memberIds.toSet().difference(request.resource.data.memberIds.toSet());
+        return isOpen()
+          && me() == resource.data.ownerId
+          && onlyChanges(['memberIds', 'members'])
+          && gone.size() == 1
+          && !(me() in gone)
+          && request.resource.data.memberIds.size() == resource.data.memberIds.size() - 1
+          && resource.data.memberIds.hasAll(request.resource.data.memberIds)
+          && memberChanges().affectedKeys() == gone
+          && memberChanges().removedKeys() == gone;
+      }
+
+      // El creador cierra el grupo con los que ya están.
+      function isClosing() {
+        return isOpen()
+          && me() == resource.data.ownerId
+          && onlyChanges(['size'])
+          && resource.data.memberIds.size() >= 2
+          && request.resource.data.size == resource.data.memberIds.size();
+      }
+
+      // Con el link se puede ver un grupo abierto; completo, solo sus integrantes.
+      allow get: if signedIn() && (isMember() || isOpen());
+      allow list: if signedIn() && isMember();
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['name', 'size', 'ownerId', 'memberIds', 'members', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1
+        && request.resource.data.name.size() <= 30
+        && request.resource.data.size is int
+        && request.resource.data.size >= 2
+        && request.resource.data.size <= 12
+        && request.resource.data.ownerId == me()
+        && request.resource.data.memberIds == [me()]
+        && request.resource.data.members.keys().hasOnly([me()])
+        && validMember(request.resource.data.members[me()])
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if signedIn() && (isJoining() || isRemoving() || isClosing());
+    }
+  }
+}

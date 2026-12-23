@@ -26,6 +26,7 @@ import BurakoEnd from './components/games/burako/BurakoEnd'
 
 // Aparte del bundle principal: solo esta sección necesita Firebase.
 const BasasGrupalHome = lazy(() => import('./components/games/basas-grupal/BasasGrupalHome'))
+const BasasGrupalGroup = lazy(() => import('./components/games/basas-grupal/BasasGrupalGroup'))
 
 function WakeLockManager() {
   const t = useTrucoStore(s => s.phase)
@@ -60,6 +61,7 @@ export default function App() {
         <Route path="/basas/game" element={<BasasGame />} />
         <Route path="/basas/end" element={<BasasEnd />} />
         <Route path="/bazas-grupal" element={<Suspense fallback={<div className="min-h-dvh bg-bg" />}><BasasGrupalHome /></Suspense>} />
+        <Route path="/bazas-grupal/:groupId" element={<Suspense fallback={<div className="min-h-dvh bg-bg" />}><BasasGrupalGroup /></Suspense>} />
         <Route path="/generala/setup" element={<GeneralaSetup />} />
         <Route path="/generala/game" element={<GeneralaGame />} />
         <Route path="/generala/end" element={<GeneralaEnd />} />
