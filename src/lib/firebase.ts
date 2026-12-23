@@ -6,18 +6,13 @@ const emulatorUrl = import.meta.env.DEV ? import.meta.env.VITE_AUTH_EMULATOR_URL
 
 // Estos valores identifican al proyecto y son públicos: viajan en el bundle.
 // La seguridad depende de los dominios autorizados y las reglas, no de ocultarlos.
-// Completar con: Consola de Firebase → Configuración del proyecto → Tus apps → Web.
 const firebaseConfig = {
-  apiKey: emulatorUrl ? 'emulator' : '',
+  apiKey: emulatorUrl ? 'emulator' : 'AIzaSyAVDwMCL6iEAzZ-0r4NXKAcSzWI3ouosxo',
   authDomain: 'tantoapp-77ad5.firebaseapp.com',
   projectId: 'tantoapp-77ad5',
-  appId: '',
+  appId: '1:747958815242:web:f5bed6fc88e47cc5a82df3',
 }
 
-// Sin apiKey el SDK lanza al inicializar, así que la pantalla lo consulta antes.
-export const auth = firebaseConfig.apiKey ? getAuth(initializeApp(firebaseConfig)) : null
-
-if (auth) {
-  auth.languageCode = 'es'
-  if (emulatorUrl) connectAuthEmulator(auth, emulatorUrl, { disableWarnings: true })
-}
+export const auth = getAuth(initializeApp(firebaseConfig))
+auth.languageCode = 'es'
+if (emulatorUrl) connectAuthEmulator(auth, emulatorUrl, { disableWarnings: true })

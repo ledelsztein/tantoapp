@@ -15,11 +15,10 @@ function errorMessage(error: unknown): string | null {
 
 export function useAuth() {
   const [user, setUser] = useState<User | null>(null)
-  const [loading, setLoading] = useState(auth !== null)
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!auth) return
     return onAuthStateChanged(auth, (next) => {
       setUser(next)
       setLoading(false)
@@ -27,7 +26,6 @@ export function useAuth() {
   }, [])
 
   const login = async () => {
-    if (!auth) return
     setError(null)
     try {
       const provider = new GoogleAuthProvider()
@@ -39,7 +37,6 @@ export function useAuth() {
   }
 
   const logout = async () => {
-    if (!auth) return
     setError(null)
     try {
       await signOut(auth)
@@ -48,5 +45,5 @@ export function useAuth() {
     }
   }
 
-  return { available: auth !== null, user, loading, error, login, logout }
+  return { user, loading, error, login, logout }
 }

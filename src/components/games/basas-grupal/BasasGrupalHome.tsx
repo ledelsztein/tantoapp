@@ -3,15 +3,13 @@ import PageHeader from '../../ui/PageHeader'
 import { useAuth } from '../../../lib/useAuth'
 
 export default function BasasGrupalHome() {
-  const { available, user, loading, error, login, logout } = useAuth()
+  const { user, loading, error, login, logout } = useAuth()
 
   return (
     <div className="flex flex-col min-h-dvh bg-bg">
       <PageHeader title="Bazas Grupal" />
       <main className="flex flex-col flex-1 px-5 pb-6 gap-6">
-        {!available ? (
-          <p className="text-muted text-sm">El inicio de sesión todavía no está configurado.</p>
-        ) : loading ? (
+        {loading ? (
           <p className="text-muted text-sm" role="status">Cargando…</p>
         ) : user ? (
           <>
